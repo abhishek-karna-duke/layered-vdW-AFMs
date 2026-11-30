@@ -156,7 +156,7 @@ def row(r, link, ex, n):
     fits = rf"{{\scriptsize {fits}}}" if fits else ""
     ab = "" if pd.isna(r.a_b_A) else r.a_b_A.replace(", ", ", ")
     spin = "" if pd.isna(r.spin_direction) else r.spin_direction.replace("no preferred axis", "any direction")
-    ref = rf"\href{{https://doi.org/{r.reference_doi}}}{{\scriptsize {r.reference_doi}}}" if isinstance(r.reference_doi, str) else ""
+    ref = cite(r.reference_doi) if isinstance(r.reference_doi, str) else ""
     mirror = "" if pd.isna(r.mirror_symmetric_layer) else r.mirror_symmetric_layer
     e = ex.get(red(r.material), {})
     if coup == "measured":
@@ -174,6 +174,73 @@ def rank(s):
     s = s.assign(_a=(s.spin_direction == "in plane, one axis").astype(int), _t=tn,
                  _h=s.spin_hold_ueV_per_magnetic_atom)
     return s.sort_values(["_a", "_t", "_h"], ascending=False, na_position="last")
+
+
+CITED = []  # DOIs in order of first citation; the reference list follows this order
+ARXIV = {"10.48550/arXiv.2611.20133": {"authors": [["T.", "Rong"], ["L.", "Wu"]], "year": 2026, "volume": "", "page": "",
+         "title": "Robust antiferromagnetic ordering above 500 K in a family of bilayer van der Waals materials",
+         "journal": "arXiv:2611.20133"}}
+
+
+def cite(doi):
+    if doi not in CITED:
+        CITED.append(doi)
+    return rf"\href{{https://doi.org/{doi}}}{{[{CITED.index(doi) + 1}]}}"
+
+
+def tex_text(t):
+    t = " ".join(re.sub(r"<[^>]+>", " ", str(t)).split())
+    t = re.sub(r"([&%#_])", r"\\\1", t).replace("μ", r"$\mu$")
+    for u, l in {"−": "-", "×": r"$\times$", "≈": r"$\approx$", "°": r"$^\circ$", "α": r"$\alpha$", "β": r"$\beta$",
+                 "δ": r"$\delta$", "κ": r"$\kappa$", "λ": r"$\lambda$", "π": r"$\pi$", "‐": "-", "’": "'"}.items():
+        t = t.replace(u, l)
+    return re.sub(r"(?<=[A-Z][a-z]) (\d+) (?=[A-Z])", r"\1", t)  # Crossref's "ZrMn 6 Ge 6" -> ZrMn6Ge6
+
+
+def reference_list():
+    import json
+    refs = json.loads((SL / "refs.json").read_text())
+    out = []
+    for i, doi in enumerate(CITED, 1):
+        r = ARXIV.get(doi) or refs.get(doi, {})
+        a = r.get("authors") or []
+        auth = (f"{a[0][0][:1]}. {a[0][1]}" + (" et al." if len(a) > 1 else "")) if a else ""
+        vol = rf" \textbf{{{r.get('volume')}}}" if r.get("volume") else ""
+        page = f", {r.get('page')}" if r.get("page") else ""
+        out.append(rf"[{i}] {auth}, {tex_text(r.get('title', ''))}, {tex_text(r.get('journal', ''))}{vol}{page} "
+                   rf"({r.get('year', '')}), \href{{https://doi.org/{doi}}}{{doi:{tex_text(doi)}}}")
+    return "\\par\n".join(out)
+
+
+def extra_tables(n):
+    """The two sections after the main table: rows from literature.py, numbered on from n."""
+    import literature as lit
+    groups = [("Layered van der Waals antiferromagnets whose layers are not ferromagnetic", "E5E7EB", "F7F8F9",
+               "Not what was asked for, since each layer carries no net moment, but the ordering temperatures are far above "
+               "room temperature; possibly useful for devices that switch the N\\'eel vector itself.", lit.NOT_A_TYPE_VDW),
+              ("Layered antiferromagnets that are not van der Waals", "F2DCDC", "FBF3F3",
+               "Ferromagnetic planes stacked antiparallel inside a chemically bonded crystal. They cannot be exfoliated but "
+               "could be grown as films, for example by MBE. Kagome compounds come first.", lit.NON_VDW_A_TYPE)]
+    body = []
+    for title, hc, rc, note, rows in groups:
+        body.append(rf"\midrule\rowcolor[HTML]{{{hc}}}\multicolumn{{8}}{{@{{\hspace{{4pt}}}}l}}{{\textbf{{{title}}} ({len(rows)})}} \\")
+        body.append(rf"\rowcolor[HTML]{{{hc}}}\multicolumn{{8}}{{@{{\hspace{{4pt}}}}p{{21.4cm}}}}{{\scriptsize {note}}} \\")
+        for r in rows:
+            n += 1
+            tn = f"{r['TN_K']:.0f}" if r["TN_K"] else "above 500"
+            src = "paper" if r["tn_src"] == "paper" else tex_text(r["tn_src"])
+            order = r["order"].replace("FM ", "ferromagnetic ").replace("G-type, planes not FM", "G-type, planes not ferromagnetic")
+            body.append(rf"\rowcolor[HTML]{{{rc}}}{n} & {chem(r['formula'])} & {tn} & {src} & {order} & {chem(r['structure'])} & "
+                        rf"{r.get('gap', 'metal')} & {cite(r['doi'])} \\")
+    head = (r"\textbf{No.} & \textbf{Material} & \textbf{$T_N$ (K)} & \textbf{$T_N$ source} & \textbf{Magnetic order} "
+            r"& \textbf{Structure} & \textbf{Metal or insulator} & \textbf{Ref.} \\" "\n"
+            r"\src{} & \src{} & \src{measured} & \src{} & \src{measured magnetic structure} & \src{} & \src{} & \src{} \\")
+    spec = "".join(rf">{{\raggedright\arraybackslash}}p{{{w}cm}}" for w in (0.6, 2.6, 1.2, 3.0, 5.6, 3.6, 2.4, 1.2))
+    return (r"\newpage" + "\n" + r"{\large\bfseries Related high-temperature layered antiferromagnets}\\[4pt]" + "\n"
+            + r"{\small Two groups that fall outside the request but may still be useful. Order types are from the measured "
+            r"magnetic structure (MAGNDATA, checked plane by plane) or from the cited neutron study.}\\[4pt]" + "\n"
+            + r"\scriptsize\begin{longtable}{@{\hspace{4pt}}" + spec + r"@{}}\toprule" + "\n" + head + "\n"
+            + r"\endhead" + "\n" + "\n".join(body) + "\n" + r"\bottomrule\end{longtable}" + "\n")
 
 
 def main():
@@ -227,7 +294,8 @@ def main():
 come from {db["MAGNDATA"]} and the literature; predicted ones are {db["BiDB"]} bilayers whose single layers
 {db["C2DB"]} confirms as ferromagnetic, stable within 0.1 eV/atom of the hull. Every row was checked against the
 literature, and rows whose measured order or bulk structure disagrees were removed. Material names link to their
-database entry or paper.}}
+database entry or paper. Two further groups at the end list related high-temperature layered antiferromagnets
+that fall outside the request. Numbers in brackets refer to the reference list.}}
 
 \vspace{{5pt}}
 {{\scriptsize
@@ -277,9 +345,14 @@ Layer coupling is the energy of parallel minus antiparallel layers in the most s
 Fits on lists the layers a candidate matches with under 2\% stretch in a supercell of at most 300~\AA$^2$ (all six means graphite, hBN, WSe$_2$, CrSBr, Fe$_3$GeTe$_2$ and Cr$_2$Ge$_2$Te$_6$).\\
 $^\diamond$\,The bulk crystal has been made ({db["ICSD"]} or {db["COD"]}); its magnetic order has not been measured.\\
 $^\dagger$\,The layers are bonded more tightly than van der Waals.\\
-$^\S$\,Measured for $x = 0.45$, (Fe$_{{0.55}}$Co$_{{0.45}}$)$_5$GeTe$_2$, A-type order (\href{{https://doi.org/10.1103/PhysRevMaterials.6.094404}}{{Phys.\ Rev.\ Mater.\ 6, 094404 (2022)}}).\par}}
+$^\S$\,Measured for $x = 0.45$, (Fe$_{{0.55}}$Co$_{{0.45}}$)$_5$GeTe$_2$, A-type order {cite('10.1103/PhysRevMaterials.6.094404')}; 350 K is reported for another Co-doped composition {cite('10.1038/s41427-023-00467-y')}.\par}}
+{extra_tables(n)}
+\vspace{{8pt}}{{\large\bfseries References}}\\[4pt]
+{{\scriptsize
+@@REFS@@\par}}
 \end{{document}}
 """
+    tex = tex.replace("@@REFS@@", reference_list())
     TEX.mkdir(parents=True, exist_ok=True)
     (TEX / "shortlist.tex").write_text(tex)
     for _ in range(2):

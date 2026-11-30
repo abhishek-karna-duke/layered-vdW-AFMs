@@ -87,3 +87,55 @@ CHECKS = {
     "ZrMnI6": ("keep", NO_REPORT, ""), "VI2O": ("keep", NO_REPORT, ""), "YBr2": ("keep", NO_REPORT, ""),
     "YCl2": ("keep", NO_REPORT, ""),
 }
+
+
+# Extra sections at the end of the shortlist PDF (AK and colleagues, 2026-11-30). TN values come from
+# MAGNDATA or the NEMAD experimental median as noted; magnetic order from the MAGNDATA file where one
+# exists (checked plane by plane), otherwise from the cited neutron study of the family.
+NOT_A_TYPE_VDW = [  # layered vdW antiferromagnets whose layers are not ferromagnetic
+    {"formula": "Sr3Fe2O5F2", "TN_K": 580, "tn_src": "paper", "order": "G-type, planes not FM",
+     "structure": "bilayer oxyhalide", "gap": "semiconductor", "doi": "10.48550/arXiv.2611.20133"},
+    {"formula": "Sr3Fe2O5Cl2", "TN_K": 545, "tn_src": "MAGNDATA 1.841", "order": "G-type, planes not FM",
+     "structure": "bilayer oxyhalide", "gap": "semiconductor", "doi": "10.1103/PhysRevMaterials.9.034002"},
+    {"formula": "Sr3Fe2O5Br2", "TN_K": None, "tn_src": "above 500 K for the family", "order": "G-type, planes not FM",
+     "structure": "bilayer oxyhalide", "gap": "semiconductor", "doi": "10.48550/arXiv.2611.20133"},
+]
+NON_VDW_A_TYPE = [  # layered but chemically bonded; FM planes stacked antiparallel; films by MBE possible
+    {"formula": "LuMn6Ge6", "TN_K": 518, "tn_src": "NEMAD", "order": "FM planes, antiparallel pairs",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/S0038-1098(99)00093-9"},
+    {"formula": "ScMn6Ge6", "TN_K": 516, "tn_src": "MAGNDATA 1.110", "order": "FM planes, antiparallel pairs",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/j.jmmm.2014.06.052"},
+    {"formula": "TiFe6Ge6", "TN_K": 514, "tn_src": "NEMAD", "order": "FM planes, each opposite",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/S0038-1098(00)00003-X"},
+    {"formula": "ScFe6Ge6", "TN_K": 497, "tn_src": "NEMAD", "order": "FM planes, each opposite",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/S0038-1098(00)00003-X"},
+    {"formula": "YMn6Ge6", "TN_K": 482, "tn_src": "MAGNDATA 1.631", "order": "FM planes, antiparallel pairs",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/0925-8388(93)90470-8"},
+    {"formula": "HfFe6Ge6", "TN_K": 458, "tn_src": "NEMAD", "order": "FM planes, each opposite",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/S0038-1098(00)00003-X"},
+    {"formula": "FeGe", "TN_K": 410, "tn_src": "MAGNDATA 1.629", "order": "FM planes, each opposite",
+     "structure": "CoSn-type kagome", "doi": "10.1143/JPSJ.21.1932"},
+    {"formula": "ScMn6Sn6", "TN_K": 384, "tn_src": "NEMAD", "order": "FM planes, incommensurate stacking",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/0925-8388(95)01998-7"},
+    {"formula": "FeSn", "TN_K": 373, "tn_src": "MAGNDATA 1.452", "order": "FM planes, each opposite",
+     "structure": "CoSn-type kagome", "doi": "10.1143/JPSJ.22.1210"},
+    {"formula": "LuMn6Sn6", "TN_K": 353, "tn_src": "MAGNDATA 1.630", "order": "FM planes, antiparallel pairs",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/0925-8388(93)90470-8"},
+    {"formula": "YMn6Sn6", "TN_K": 333, "tn_src": "NEMAD", "order": "FM planes, incommensurate stacking",
+     "structure": "HfFe6Ge6-type kagome", "doi": "10.1016/0925-8388(95)01998-7"},
+    {"formula": "CrSb", "TN_K": 700, "tn_src": "NEMAD", "order": "FM planes, each opposite",
+     "structure": "NiAs-type", "doi": "10.1039/d0dt03277h"},
+    {"formula": "YMn2Si2", "TN_K": 460, "tn_src": "MAGNDATA 1.495", "order": "FM planes, each opposite",
+     "structure": "ThCr2Si2-type", "doi": "10.1016/0038-1098(81)90532-9"},
+    {"formula": "YMn2Ge2", "TN_K": 395, "tn_src": "MAGNDATA 1.496", "order": "FM planes, each opposite",
+     "structure": "ThCr2Si2-type", "doi": "10.1016/0038-1098(81)90532-9"},
+    {"formula": "AlMn2B2", "TN_K": 390, "tn_src": "MAGNDATA 1.508", "order": "FM planes, each opposite",
+     "structure": "layered boride", "doi": "10.1016/j.jmmm.2018.09.078"},
+    {"formula": "NdMn2Si2", "TN_K": 380, "tn_src": "MAGNDATA 1.494", "order": "FM planes, each opposite",
+     "structure": "ThCr2Si2-type", "doi": "10.1016/0038-1098(81)90532-9"},
+    {"formula": "PrMn2Si2", "TN_K": 368, "tn_src": "MAGNDATA 1.492", "order": "FM planes, each opposite",
+     "structure": "ThCr2Si2-type", "doi": "10.1016/0925-8388(93)90075-X"},
+    {"formula": "MnTe", "TN_K": 310, "tn_src": "NEMAD", "order": "FM planes, each opposite",
+     "structure": "NiAs-type", "doi": "10.1051/jphys:01964002505056800"},
+]
+METAL_EXTRA_NOTE = "350 K is reported for another Co-doped composition (10.1038/s41427-023-00467-y)"
